@@ -5,7 +5,12 @@ import 'widgets/header_lich_su.dart';
 import 'widgets/the_don_hang.dart';
 
 class LichSuMuaHangPage extends StatefulWidget {
-  const LichSuMuaHangPage({super.key});
+  const LichSuMuaHangPage({
+    super.key,
+    this.showBottomNav = true,
+  });
+
+  final bool showBottomNav;
 
   @override
   State<LichSuMuaHangPage> createState() => _LichSuMuaHangPageState();
@@ -57,7 +62,7 @@ class _LichSuMuaHangPageState extends State<LichSuMuaHangPage> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: widget.showBottomNav ? _buildBottomNav() : null,
     );
   }
 
