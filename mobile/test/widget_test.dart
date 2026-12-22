@@ -1,30 +1,79 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:final_mobile/features/gio_hang/gio_hang.dart';
+import 'package:final_mobile/features/history/HistoryPage.dart';
+import 'package:final_mobile/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:final_mobile/main.dart';
+void _usePhoneViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Hiển thị 4 tab: Trang chủ, Giỏ hàng, Lịch sử và Tài khoản',
+      (tester) async {
+    _usePhoneViewport(tester);
+    await tester.pumpWidget(const BookStoreApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Trang chủ
+    expect(find.text('Xin chào,'), findsOneWidget);
+    expect(find.text('Minh Anh'), findsOneWidget);
+    expect(find.text('#GS-89641'), findsOneWidget);
+    expect(find.text('Danh mục'), findsOneWidget);
+    expect(find.text('Sách nổi bật'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Giỏ hàng
+    await tester.tap(find.text('Giỏ hàng'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GioHangPage), findsOneWidget);
+    expect(find.text('Thanh toán'), findsOneWidget);
+
+    // Lịch sử
+    await tester.tap(find.text('Lịch sử'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LichSuMuaHangPage), findsOneWidget);
+
+    // Tài khoản
+    await tester.tap(find.text('Tài khoản'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nguyễn Minh Anh'), findsOneWidget);
+    expect(find.text('Mã KH: KH001'), findsOneWidget);
+    expect(find.text('Thông tin khách hàng'), findsOneWidget);
+    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Đăng xuất'), findsOneWidget);
+
+    // Cuộn tới công tắc Thông báo rồi bật/tắt
+    final switchFinder = find.byType(Switch);
+    await tester.ensureVisible(switchFinder);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(switchFinder).value, isTrue);
+    await tester.tap(switchFinder);
+    await tester.pump();
+    expect(tester.widget<Switch>(switchFinder).value, isFalse);
+  });
+
+  testWidgets('Tìm kiếm và lọc danh mục trên Trang chủ', (tester) async {
+    _usePhoneViewport(tester);
+    await tester.pumpWidget(const BookStoreApp());
+
+    await tester.enterText(find.byType(TextField), 'Nhà giả kim');
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Nhà giả kim'), findsAtLeastNWidgets(1));
+    expect(find.text('Mắt biếc'), findsNothing);
+
+    await tester.tap(find.byTooltip('Xóa tìm kiếm'));
+    await tester.pump();
+
+    await tester.tap(find.text('Thiếu nhi'));
+    await tester.pump();
+
+    expect(find.text('Dế Mèn phiêu lưu ký'), findsAtLeastNWidgets(1));
+    expect(find.text('Nhà giả kim'), findsNothing);
   });
 }
