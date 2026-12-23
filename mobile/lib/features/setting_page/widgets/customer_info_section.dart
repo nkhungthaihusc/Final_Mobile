@@ -10,7 +10,7 @@ class CustomerInfoSection extends StatelessWidget {
     required this.user,
   });
 
-  final UserModel user;
+  final UserModel? user;
 
   @override
   Widget build(BuildContext context) {
@@ -29,25 +29,25 @@ class CustomerInfoSection extends StatelessWidget {
         _InfoRow(
           icon: Icons.person_outline_rounded,
           label: 'Tên đăng nhập',
-          value: user.username,
+          value: user?.username ?? '--',
         ),
         const SizedBox(height: 10),
         _InfoRow(
           icon: Icons.mail_outline_rounded,
           label: 'Email',
-          value: user.email,
+          value: user?.email ?? '--',
         ),
         const SizedBox(height: 10),
         _InfoRow(
           icon: Icons.phone_outlined,
           label: 'Số điện thoại',
-          value: user.maskedPhone,
+          value: user?.maskedPhone ?? '--',
         ),
         const SizedBox(height: 10),
         _InfoRow(
           icon: Icons.location_on_outlined,
           label: 'Địa chỉ',
-          value: user.address,
+          value: user?.address ?? '--',
         ),
       ],
     );

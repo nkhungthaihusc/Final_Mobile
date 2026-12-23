@@ -14,10 +14,10 @@ import 'widgets/home_header.dart';
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
-    this.user = UserModel.sample,
-    this.latestOrder = OrderSummaryModel.sample,
-    this.categories = BookCategory.samples,
-    this.books = BookModel.samples,
+    this.user,
+    this.latestOrder,
+    this.categories = const [],
+    this.books = const [],
     this.onNotificationTap,
     this.onOrderTap,
     this.onSeeAllTap,
@@ -25,8 +25,8 @@ class HomePage extends StatefulWidget {
     this.onAddToCart,
   });
 
-  final UserModel user;
-  final OrderSummaryModel latestOrder;
+  final UserModel? user;
+  final OrderSummaryModel? latestOrder;
   final List<BookCategory> categories;
   final List<BookModel> books;
 
@@ -106,7 +106,11 @@ class _HomePageState extends State<HomePage> {
               onNotificationTap: widget.onNotificationTap ??
                   () => _showMessage('Chưa có thông báo mới'),
               onOrderTap: widget.onOrderTap ??
-                  () => _showMessage('Xem đơn hàng ${widget.latestOrder.orderCode}'),
+                  () => _showMessage(
+                        widget.latestOrder == null
+                            ? 'Chưa có đơn hàng'
+                            : 'Xem đơn hàng ${widget.latestOrder!.orderCode}',
+                      ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),

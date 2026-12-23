@@ -13,7 +13,7 @@ import 'widgets/settings_menu_section.dart';
 class SettingPage extends StatefulWidget {
   const SettingPage({
     super.key,
-    this.user = UserModel.sample,
+    this.user,
     this.initialNotificationsEnabled = true,
     this.initialLanguage = 'Tiếng Việt',
     this.onEditProfile,
@@ -23,7 +23,7 @@ class SettingPage extends StatefulWidget {
     this.onLogout,
   });
 
-  final UserModel user;
+  final UserModel? user;
   final bool initialNotificationsEnabled;
   final String initialLanguage;
 
@@ -124,7 +124,7 @@ class _SettingPageState extends State<SettingPage> {
       widget.onLogout!();
       return;
     }
-    _showMessage('Đã đăng xuất (demo)');
+    _showMessage('Đã đăng xuất');
   }
 
   void _showMessage(String message) {

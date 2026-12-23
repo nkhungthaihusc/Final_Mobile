@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'core/providers/gio_hang_provider.dart';
 import 'core/theme/app_colors.dart';
 import 'features/gio_hang/gio_hang.dart';
-import 'features/history/HistoryPage.dart';
+import 'features/history/history_page.dart';
 import 'features/home_page/home_page.dart';
 import 'features/setting_page/setting_page.dart';
 
@@ -15,15 +17,20 @@ class BookStoreApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Góc Sách',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        scaffoldBackgroundColor: AppColors.background,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => GioHangProvider()),
+      ],
+      child: MaterialApp(
+        title: 'Góc Sách',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+          scaffoldBackgroundColor: AppColors.background,
+        ),
+        home: const MainShell(),
       ),
-      home: const MainShell(),
     );
   }
 }
@@ -44,7 +51,7 @@ class _MainShellState extends State<MainShell> {
       onOrderTap: () => setState(() => _currentIndex = 2),
     ),
     const GioHangPage(),
-    const LichSuMuaHangPage(showBottomNav: false),
+    const LichSuMuaHangPage(),
     const SettingPage(),
   ];
 

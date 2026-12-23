@@ -30,20 +30,26 @@ class CategorySection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            for (var i = 0; i < categories.length; i++) ...[
-              Expanded(
-                child: _CategoryItem(
-                  category: categories[i],
-                  isSelected: categories[i].id == selectedCategoryId,
-                  onTap: () => onCategoryTap(categories[i].id),
+        if (categories.isEmpty)
+          const Text(
+            'Chưa có danh mục',
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          )
+        else
+          Row(
+            children: [
+              for (var i = 0; i < categories.length; i++) ...[
+                Expanded(
+                  child: _CategoryItem(
+                    category: categories[i],
+                    isSelected: categories[i].id == selectedCategoryId,
+                    onTap: () => onCategoryTap(categories[i].id),
+                  ),
                 ),
-              ),
-              if (i < categories.length - 1) const SizedBox(width: 10),
+                if (i < categories.length - 1) const SizedBox(width: 10),
+              ],
             ],
-          ],
-        ),
+          ),
       ],
     );
   }

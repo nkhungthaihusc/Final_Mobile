@@ -29,13 +29,4 @@ class OrderSummaryModel {
 
   String get formattedTotal => formatVnd(totalPrice);
   String get itemCountLabel => '$itemCount cuốn sách';
-
-  /// Dữ liệu mẫu tạm thời; thay bằng API/Repository khi kết nối backend.
-  static const OrderSummaryModel sample = OrderSummaryModel(
-    orderCode: '#GS-89641',
-    itemCount: 2,
-    totalPrice: 214000,
-    status: OrderPaymentStatus.paid,
-    progressStep: 2,
-  );
 }

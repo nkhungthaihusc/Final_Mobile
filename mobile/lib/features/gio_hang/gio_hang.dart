@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import 'models/sp_giohang.dart';
-import 'services/giohang_api.dart';
+import '../../core/models/book_model.dart';
+import '../../core/models/sp_giohang.dart';
+import '../../core/providers/gio_hang_provider.dart';
+import '../../core/theme/app_colors.dart';
 import 'widgets/header_giohang.dart';
 import 'widgets/the_sp.dart';
 
@@ -20,108 +23,25 @@ class GioHangPage extends StatefulWidget {
 }
 
 class _GioHangPageState extends State<GioHangPage> {
-  final GioHangApi _api = GioHangApi();
-  List<SpGioHang> _danhsach = [];
-  bool _dangTai = true;
-  bool _dangXuLy = false;
-  String? _loi;
-
   @override
   void initState() {
     super.initState();
-    if (widget.dulieuBanDau != null) {
-      _danhsach = List<SpGioHang>.from(widget.dulieuBanDau!);
-      _dangTai = false;
-    } else {
-      _taiGioHang();
-    }
-  }
-
-  Future<void> _taiGioHang() async {
-    setState(() {
-      _dangTai = true;
-      _loi = null;
-    });
-    try {
-      final data = await _api.layGioHang(widget.makh);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      setState(() {
-        _danhsach = data;
-        _dangTai = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loi = e.toString().replaceFirst('Exception: ', '');
-        _dangTai = false;
-      });
-    }
-  }
-
-  void _baoLoi(Object e) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-    );
-  }
-
-  int get _tongtien => _danhsach
-      .where((sp) => sp.dachon)
-      .fold(0, (tong, sp) => tong + sp.thanhtien);
-
-  int get _tongsoluong => _danhsach
-      .where((sp) => sp.dachon)
-      .fold(0, (tong, sp) => tong + sp.soluong);
-
-  bool get _chontatca =>
-      _danhsach.isNotEmpty && _danhsach.every((sp) => sp.dachon);
-
-  void _chonTatCa(bool giaTri) {
-    setState(() {
-      for (final sp in _danhsach) {
-        sp.dachon = giaTri;
+      final provider = context.read<GioHangProvider>();
+      if (widget.dulieuBanDau != null) {
+        provider.khoiTaoDuLieu(widget.dulieuBanDau!);
+      } else {
+        provider.taiGioHang(widget.makh);
       }
     });
   }
 
-  Future<void> _tangSoLuong(SpGioHang sp) async {
-    final slMoi = sp.soluong + 1;
-    setState(() => sp.soluong = slMoi);
-    if (sp.machitiethd == null) return;
-    try {
-      await _api.capNhatSoLuong(sp.machitiethd!, slMoi);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => sp.soluong = slMoi - 1);
-      _baoLoi(e);
-    }
-  }
-
-  Future<void> _giamSoLuong(SpGioHang sp) async {
-    if (sp.soluong <= 1) return;
-    final slMoi = sp.soluong - 1;
-    setState(() => sp.soluong = slMoi);
-    if (sp.machitiethd == null) return;
-    try {
-      await _api.capNhatSoLuong(sp.machitiethd!, slMoi);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => sp.soluong = slMoi + 1);
-      _baoLoi(e);
-    }
-  }
-
-  Future<void> _xoaMot(int index) async {
-    final sp = _danhsach[index];
-    setState(() => _danhsach.removeAt(index));
-    if (sp.machitiethd == null) return;
-    try {
-      await _api.xoaMot(sp.machitiethd!);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _danhsach.insert(index, sp));
-      _baoLoi(e);
-    }
+  void _baoLoi(String? message) {
+    if (!mounted || message == null || message.isEmpty) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   Future<void> _xacNhanXoa({
@@ -151,99 +71,68 @@ class _GioHangPageState extends State<GioHangPage> {
     }
   }
 
-  void _xoaTatCa() {
-    if (_danhsach.isEmpty) return;
+  void _xoaTatCa(GioHangProvider provider) {
+    if (provider.danhSach.isEmpty) return;
     _xacNhanXoa(
       tieude: 'Xóa tất cả',
       noidung: 'Bạn muốn xóa toàn bộ sách khỏi giỏ hàng?',
       khiDongY: () async {
-        final coApi = _danhsach.any((sp) => sp.machitiethd != null);
-        try {
-          if (coApi) await _api.xoaTatCa(widget.makh);
-          if (!mounted) return;
-          setState(() => _danhsach.clear());
-        } catch (e) {
-          _baoLoi(e);
-        }
+        final loi = await provider.xoaTatCa(widget.makh);
+        _baoLoi(loi);
       },
     );
   }
 
-  void _xoaDaChon() {
-    if (!_danhsach.any((sp) => sp.dachon)) return;
+  void _xoaDaChon(GioHangProvider provider) {
+    if (!provider.coMucDaChon) return;
     _xacNhanXoa(
       tieude: 'Xóa mục đã chọn',
       noidung: 'Bạn muốn xóa các sách đang chọn khỏi giỏ hàng?',
       khiDongY: () async {
-        final canXoa = _danhsach.where((sp) => sp.dachon).toList();
-        try {
-          for (final sp in canXoa) {
-            if (sp.machitiethd != null) {
-              await _api.xoaMot(sp.machitiethd!);
-            }
-          }
-          if (!mounted) return;
-          setState(() => _danhsach.removeWhere((sp) => sp.dachon));
-        } catch (e) {
-          _baoLoi(e);
-          await _taiGioHang();
-        }
+        final loi = await provider.xoaDaChon(widget.makh);
+        _baoLoi(loi);
       },
     );
   }
 
-  Future<void> _thanhToan() async {
-    final dsChon = _danhsach.where((sp) => sp.dachon).toList();
-    if (dsChon.isEmpty || _dangXuLy) return;
-
-    final tongThanhToan = _tongtien;
-    final dsMaChiTiet = dsChon
-        .where((sp) => sp.machitiethd != null)
-        .map((sp) => sp.machitiethd!)
-        .toList();
-
-    setState(() => _dangXuLy = true);
-    try {
-      if (dsMaChiTiet.isNotEmpty) {
-        await _api.thanhToan(widget.makh, dsMaChiTiet);
-      }
-      if (!mounted) return;
-      setState(() {
-        _danhsach.removeWhere((sp) => sp.dachon);
-        _dangXuLy = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đặt hàng thành công: ${dinhdangTien(tongThanhToan)}'),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _dangXuLy = false);
-      _baoLoi(e);
+  Future<void> _thanhToan(GioHangProvider provider) async {
+    if (provider.tongSoLuong == 0 || provider.dangXuLy) return;
+    final tongThanhToan = provider.tongTien;
+    final loi = await provider.thanhToan(widget.makh);
+    if (!mounted) return;
+    if (loi != null) {
+      _baoLoi(loi);
+      return;
     }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Đặt hàng thành công: ${formatVnd(tongThanhToan)}'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<GioHangProvider>();
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           HeaderGioHang(
-            tongtien: _tongtien,
-            tongsoluong: _tongsoluong,
-            chontatca: _chontatca,
-            onChonTatCa: _chonTatCa,
-            onXoaTatCa: _xoaTatCa,
+            tongtien: provider.tongTien,
+            tongsoluong: provider.tongSoLuong,
+            chontatca: provider.chonTatCa,
+            onChonTatCa: provider.doiChonTatCa,
+            onXoaTatCa: () => _xoaTatCa(provider),
           ),
           const SizedBox(height: 32),
-          Expanded(child: _noiDungDanhSach()),
+          Expanded(child: _noiDungDanhSach(provider)),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFEEEEEE))),
+              color: AppColors.surface,
+              border: Border(top: BorderSide(color: AppColors.border)),
             ),
             child: SafeArea(
               top: false,
@@ -253,8 +142,8 @@ class _GioHangPageState extends State<GioHangPage> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                      onPressed: _danhsach.any((sp) => sp.dachon)
-                          ? _xoaDaChon
+                      onPressed: provider.coMucDaChon
+                          ? () => _xoaDaChon(provider)
                           : null,
                       icon: const Icon(Icons.delete_outline, size: 20),
                       label: const Text('Xóa mục đã chọn'),
@@ -266,7 +155,7 @@ class _GioHangPageState extends State<GioHangPage> {
                     children: [
                       const Text('Tổng cộng', style: TextStyle(fontSize: 16)),
                       Text(
-                        dinhdangTien(_tongtien),
+                        formatVnd(provider.tongTien),
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -279,17 +168,17 @@ class _GioHangPageState extends State<GioHangPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: (_tongsoluong > 0 && !_dangXuLy)
-                          ? _thanhToan
+                      onPressed: (provider.tongSoLuong > 0 && !provider.dangXuLy)
+                          ? () => _thanhToan(provider)
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE8630A),
+                        backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
                         ),
                       ),
-                      child: _dangXuLy
+                      child: provider.dangXuLy
                           ? const SizedBox(
                               width: 22,
                               height: 22,
@@ -316,21 +205,21 @@ class _GioHangPageState extends State<GioHangPage> {
     );
   }
 
-  Widget _noiDungDanhSach() {
-    if (_dangTai) {
+  Widget _noiDungDanhSach(GioHangProvider provider) {
+    if (provider.dangTai) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_loi != null) {
+    if (provider.loi != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_loi!, textAlign: TextAlign.center),
+              Text(provider.loi!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: _taiGioHang,
+                onPressed: () => provider.taiGioHang(widget.makh),
                 child: const Text('Thử lại'),
               ),
             ],
@@ -338,9 +227,9 @@ class _GioHangPageState extends State<GioHangPage> {
         ),
       );
     }
-    if (_danhsach.isEmpty) {
+    if (provider.danhSach.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _taiGioHang,
+        onRefresh: () => provider.taiGioHang(widget.makh),
         child: ListView(
           children: const [
             SizedBox(height: 120),
@@ -350,18 +239,18 @@ class _GioHangPageState extends State<GioHangPage> {
       );
     }
     return RefreshIndicator(
-      onRefresh: _taiGioHang,
+      onRefresh: () => provider.taiGioHang(widget.makh),
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: _danhsach.length,
+        itemCount: provider.danhSach.length,
         itemBuilder: (context, index) {
-          final sp = _danhsach[index];
+          final sp = provider.danhSach[index];
           return TheSp(
             sp: sp,
-            onChon: (v) => setState(() => sp.dachon = v),
-            onTang: () => _tangSoLuong(sp),
-            onGiam: () => _giamSoLuong(sp),
-            onXoa: () => _xoaMot(index),
+            onChon: (v) => provider.chonSanPham(sp, v),
+            onTang: () async => _baoLoi(await provider.tangSoLuong(sp)),
+            onGiam: () async => _baoLoi(await provider.giamSoLuong(sp)),
+            onXoa: () async => _baoLoi(await provider.xoaMot(index)),
           );
         },
       ),

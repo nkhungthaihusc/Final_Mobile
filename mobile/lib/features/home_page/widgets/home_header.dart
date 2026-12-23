@@ -19,8 +19,8 @@ class HomeHeader extends StatelessWidget {
     this.onOrderTap,
   });
 
-  final UserModel user;
-  final OrderSummaryModel latestOrder;
+  final UserModel? user;
+  final OrderSummaryModel? latestOrder;
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback? onClearSearch;
@@ -45,11 +45,13 @@ class HomeHeader extends StatelessWidget {
             user: user,
             onNotificationTap: onNotificationTap,
           ),
-          const SizedBox(height: 18),
-          LatestOrderCard(
-            order: latestOrder,
-            onTap: onOrderTap,
-          ),
+          if (latestOrder != null) ...[
+            const SizedBox(height: 18),
+            LatestOrderCard(
+              order: latestOrder!,
+              onTap: onOrderTap,
+            ),
+          ],
           const SizedBox(height: 16),
           HomeSearchBar(
             controller: searchController,
@@ -68,14 +70,19 @@ class _GreetingRow extends StatelessWidget {
     this.onNotificationTap,
   });
 
-  final UserModel user;
+  final UserModel? user;
   final VoidCallback? onNotificationTap;
 
   @override
   Widget build(BuildContext context) {
+    final fullName = user?.fullName ?? '';
+    final greeting = user == null || user!.greetingName.trim().isEmpty
+        ? 'Khách'
+        : user!.greetingName;
+
     return Row(
       children: [
-        _UserAvatar(avatarUrl: user.avatarUrl, fullName: user.fullName),
+        _UserAvatar(avatarUrl: user?.avatarUrl, fullName: fullName),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -89,7 +96,7 @@ class _GreetingRow extends StatelessWidget {
                 ),
               ),
               Text(
-                user.greetingName,
+                greeting,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

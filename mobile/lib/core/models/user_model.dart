@@ -33,14 +33,4 @@ class UserModel {
     final suffix = digits.substring(digits.length - 3);
     return '$prefix•• ••• $suffix';
   }
-
-  /// Dữ liệu mẫu tạm thời; thay bằng thông tin user đang đăng nhập sau này.
-  static const UserModel sample = UserModel(
-    customerCode: 'KH001',
-    fullName: 'Nguyễn Minh Anh',
-    username: 'minhanh',
-    email: 'minhanh@example.com',
-    phone: '0912345678',
-    address: '28 Nguyễn Huệ, Huế',
-  );
 }
