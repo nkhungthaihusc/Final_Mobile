@@ -9,8 +9,8 @@ class LichSuRepository {
 
   Future<List<DonHang>> layLichSu(int maKH) async {
     try {
-      final res = await _dio.get('/api/lichsu/$maKH');
-      return (res.data as List<dynamic>)
+      final data = AppConfig.unwrapData(await _dio.get('/api/lichsu/$maKH'));
+      return (data as List<dynamic>)
           .map((e) => DonHang.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {

@@ -8,8 +8,8 @@ class GioHangRepository {
 
   Future<List<SpGioHang>> layGioHang(int makh) async {
     try {
-      final res = await _dio.get('/api/giohang/$makh');
-      return (res.data as List<dynamic>)
+      final data = AppConfig.unwrapData(await _dio.get('/api/giohang/$makh'));
+      return (data as List<dynamic>)
           .map((e) => SpGioHang.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
@@ -23,9 +23,11 @@ class GioHangRepository {
     int soluong = 1,
   }) async {
     try {
-      await _dio.post(
-        '/api/giohang/them',
-        data: {'makh': makh, 'masach': masach, 'soluong': soluong},
+      AppConfig.unwrapData(
+        await _dio.post(
+          '/api/giohang/them',
+          data: {'makh': makh, 'masach': masach, 'soluong': soluong},
+        ),
       );
     } on DioException catch (e) {
       throw AppConfig.parseError(e, 'Không thêm được sách vào giỏ hàng');
@@ -34,9 +36,11 @@ class GioHangRepository {
 
   Future<void> capNhatSoLuong(int machitiethd, int soluong) async {
     try {
-      await _dio.put(
-        '/api/giohang/$machitiethd',
-        queryParameters: {'soluong': soluong},
+      AppConfig.unwrapData(
+        await _dio.put(
+          '/api/giohang/$machitiethd',
+          queryParameters: {'soluong': soluong},
+        ),
       );
     } on DioException catch (e) {
       throw AppConfig.parseError(e, 'Lỗi cập nhật số lượng');
@@ -45,7 +49,7 @@ class GioHangRepository {
 
   Future<void> xoaMot(int machitiethd) async {
     try {
-      await _dio.delete('/api/giohang/$machitiethd');
+      AppConfig.unwrapData(await _dio.delete('/api/giohang/$machitiethd'));
     } on DioException catch (e) {
       throw AppConfig.parseError(e, 'Lỗi xóa sản phẩm');
     }
@@ -53,7 +57,9 @@ class GioHangRepository {
 
   Future<void> xoaTatCa(int makh) async {
     try {
-      await _dio.delete('/api/giohang/xoa-tat-ca/$makh');
+      AppConfig.unwrapData(
+        await _dio.delete('/api/giohang/xoa-tat-ca/$makh'),
+      );
     } on DioException catch (e) {
       throw AppConfig.parseError(e, 'Lỗi xóa tất cả');
     }
@@ -61,9 +67,11 @@ class GioHangRepository {
 
   Future<void> thanhToan(int makh, List<int> dsMaChiTiet) async {
     try {
-      await _dio.post(
-        '/api/giohang/thanhtoan',
-        data: {'makh': makh, 'dsMaChiTiet': dsMaChiTiet},
+      AppConfig.unwrapData(
+        await _dio.post(
+          '/api/giohang/thanhtoan',
+          data: {'makh': makh, 'dsMaChiTiet': dsMaChiTiet},
+        ),
       );
     } on DioException catch (e) {
       throw AppConfig.parseError(e, 'Thanh toán thất bại');

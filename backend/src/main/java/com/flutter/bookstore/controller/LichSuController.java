@@ -27,12 +27,12 @@ public class LichSuController {
     private final LichSuService lichSuService;
 
     @GetMapping("/{maKH}")
-    @Operation(summary = "Lấy danh sách lịch sử mua hàng", description = "Trả trực tiếp mảng JSON `List<LichSuItemDto>`")
-    public List<LichSuItemDto> layLichSu(
+    @Operation(summary = "Lấy danh sách lịch sử mua hàng")
+    public ApiResponse<List<LichSuItemDto>> layLichSu(
             @Parameter(hidden = true) @AuthenticationPrincipal AuthUser user,
             @Parameter(description = "Mã khách hàng (phải khớp với JWT)") @PathVariable Long maKH) {
         user.requireOwner(maKH);
-        return lichSuService.layLichSu(maKH);
+        return ApiResponse.success("Đã lấy lịch sử mua hàng thành công", lichSuService.layLichSu(maKH));
     }
 
     @GetMapping("/{maKH}/moi-nhat")

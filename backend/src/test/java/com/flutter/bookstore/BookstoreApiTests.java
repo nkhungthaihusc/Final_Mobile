@@ -1,8 +1,10 @@
 package com.flutter.bookstore;
 
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +20,8 @@ import org.springframework.web.context.WebApplicationContext;
 
 import com.flutter.bookstore.entity.Loai;
 import com.flutter.bookstore.entity.Sach;
+import com.flutter.bookstore.repository.ChiTietHoaDonRepository;
+import com.flutter.bookstore.repository.HoaDonRepository;
 import com.flutter.bookstore.repository.KhachHangRepository;
 import com.flutter.bookstore.repository.LoaiRepository;
 import com.flutter.bookstore.repository.SachRepository;
@@ -37,6 +41,12 @@ class BookstoreApiTests {
     @Autowired
     private SachRepository sachRepo;
 
+    @Autowired
+    private ChiTietHoaDonRepository chiTietHoaDonRepo;
+
+    @Autowired
+    private HoaDonRepository hoaDonRepo;
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -44,6 +54,8 @@ class BookstoreApiTests {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(springSecurity())
                 .build();
+        chiTietHoaDonRepo.deleteAll();
+        hoaDonRepo.deleteAll();
         khachHangRepo.deleteAll();
         sachRepo.deleteAll();
         loaiRepo.deleteAll();
@@ -130,13 +142,78 @@ class BookstoreApiTests {
         mockMvc.perform(get("/api/giohang/" + makh)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray());
 
-        // History latest order returns 200 with null data when no orders exist
+        // Cart mutations return ApiResponse<Void>
+        loaiRepo.save(new Loai("van-hoc", "Văn học"));
+        sachRepo.save(new Sach("S01", "Mắt biếc", 10L, 110000L, "van-hoc", "1", "", null, "Nguyễn Nhật Ánh"));
+
+        mockMvc.perform(post("/api/giohang/them")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"makh\":" + makh + ",\"masach\":\"S01\",\"soluong\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+
+        Long machitiethd = chiTietHoaDonRepo.findAll().get(0).getMaChiTietHD();
+
+        mockMvc.perform(put("/api/giohang/" + machitiethd)
+                        .header("Authorization", "Bearer " + token)
+                        .param("soluong", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Đã cập nhật số lượng"));
+
+        mockMvc.perform(post("/api/giohang/thanhtoan")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"makh\":" + makh + ",\"dsMaChiTiet\":[" + machitiethd + "]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Thanh toán thành công"));
+
+        // History list returns ApiResponse<List<LichSuItemDto>>
+        mockMvc.perform(get("/api/lichsu/" + makh)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data[0].tenSach").value("Mắt biếc"));
+
+        // History latest order returns 200 wrapped in ApiResponse
         mockMvc.perform(get("/api/lichsu/" + makh + "/moi-nhat")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.itemCount").value(2));
+
+        // Add another item to test DELETE endpoints
+        mockMvc.perform(post("/api/giohang/them")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"makh\":" + makh + ",\"masach\":\"S01\",\"soluong\":1}"))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+
+        Long secondItemId = chiTietHoaDonRepo.findAll().stream()
+                .filter(ct -> Boolean.FALSE.equals(ct.getDaMua()))
+                .findFirst()
+                .orElseThrow()
+                .getMaChiTietHD();
+
+        mockMvc.perform(delete("/api/giohang/" + secondItemId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Đã xóa sản phẩm khỏi giỏ hàng"));
+
+        mockMvc.perform(delete("/api/giohang/xoa-tat-ca/" + makh)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Đã xóa toàn bộ giỏ hàng"));
     }
 
     @Test
