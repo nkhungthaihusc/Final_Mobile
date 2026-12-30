@@ -25,7 +25,7 @@ class HomePage extends StatefulWidget {
     this.onAddToCart,
   });
 
-  final UserModel? user;
+  final KhachHang? user;
   final OrderSummaryModel? latestOrder;
   final List<BookCategory> categories;
   final List<BookModel> books;
