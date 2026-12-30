@@ -1,54 +1,99 @@
 import 'package:dio/dio.dart';
 
 import '../config/app_config.dart';
+import '../models/user_model.dart';
+
+typedef AuthResult = ({String token, KhachHang user});
 
 class AuthRepository {
   final Dio _dio = AppConfig.dio;
 
-  Future<void> _post(String path, Map<String, dynamic> data) async {
+  Future<dynamic> _send(Future<Response<dynamic>> Function() request) async {
     try {
-      final res = await _dio.post(path, data: data);
-      final body = res.data;
-      if (body is Map && body['success'] == true) {
-        return;
-      }
-      throw Exception(
-        body is Map ? (body['message'] ?? 'Yêu cầu thất bại') : 'Phản hồi không hợp lệ',
-      );
+      return AppConfig.unwrapData(await request());
     } on DioException catch (e) {
-      final body = e.response?.data;
-      if (body is Map && body['message'] != null) {
-        throw Exception(body['message'].toString());
-      }
-      final code = e.response?.statusCode;
-      throw Exception(
-        code != null ? 'Lỗi máy chủ ($code)' : 'Không thể kết nối máy chủ',
-      );
+      throw AppConfig.parseError(e);
     }
   }
 
-  Future<void> login({
+  AuthResult _parseAuth(dynamic data) {
+    final map = data as Map<String, dynamic>;
+    final token = (map['token'] ?? '').toString();
+    if (token.isEmpty) {
+      throw Exception('Không nhận được mã xác thực');
+    }
+    return (
+      token: token,
+      user: KhachHang.fromJson(map['user'] as Map<String, dynamic>),
+    );
+  }
+
+  Future<AuthResult> login({
     required String tendn,
     required String pass,
-  }) =>
-      _post('/api/auth/login', {'tendn': tendn, 'pass': pass});
+  }) async {
+    final data = await _send(
+      () => _dio.post('/api/auth/login', data: {'tendn': tendn, 'pass': pass}),
+    );
+    return _parseAuth(data);
+  }
 
-  Future<void> register({
+  Future<AuthResult> register({
     required String hoten,
     required String diachi,
     required String sodt,
     required String email,
     required String tendn,
     required String pass,
-  }) =>
-      _post('/api/auth/register', {
+  }) async {
+    final data = await _send(
+      () => _dio.post('/api/auth/register', data: {
         'hoten': hoten,
         'diachi': diachi,
         'sodt': sodt,
         'email': email,
         'tendn': tendn,
         'pass': pass,
-      });
+      }),
+    );
+    return _parseAuth(data);
+  }
 
-  Future<void> logout() => _post('/api/auth/logout', {});
+  Future<void> logout() async {
+    await _send(() => _dio.post('/api/auth/logout'));
+  }
+
+  Future<KhachHang> me() async {
+    final data = await _send(() => _dio.get('/api/auth/me'));
+    return KhachHang.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<KhachHang> updateProfile({
+    required String hoten,
+    required String diachi,
+    required String sodt,
+    required String email,
+  }) async {
+    final data = await _send(
+      () => _dio.put('/api/auth/profile', data: {
+        'hoten': hoten,
+        'diachi': diachi,
+        'sodt': sodt,
+        'email': email,
+      }),
+    );
+    return KhachHang.fromJson(data as Map<String, dynamic>);
+  }
+
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    await _send(
+      () => _dio.put('/api/auth/change-password', data: {
+        'oldPassword': oldPassword,
+        'newPassword': newPassword,
+      }),
+    );
+  }
 }

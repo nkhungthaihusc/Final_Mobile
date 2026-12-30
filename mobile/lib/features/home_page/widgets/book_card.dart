@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/models/book_model.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/book_cover_image.dart';
 
 /// Thẻ hiển thị một cuốn sách trong mục Sách nổi bật.
 class BookCard extends StatelessWidget {
@@ -127,13 +128,10 @@ class _BookCover extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: coverUrl != null && coverUrl.isNotEmpty
-          ? Image.network(
-              coverUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _PlaceholderCover(book: book),
-            )
-          : _PlaceholderCover(book: book),
+      child: BookCoverImage(
+        source: coverUrl,
+        placeholder: _PlaceholderCover(book: book),
+      ),
     );
   }
 }

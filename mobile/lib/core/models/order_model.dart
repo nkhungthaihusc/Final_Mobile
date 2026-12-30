@@ -27,6 +27,17 @@ class OrderSummaryModel {
   /// Bước giao hàng hiện tại: 0 = Đã đặt, 1 = Đã xác nhận, 2 = Đang giao, 3 = Hoàn thành.
   final int progressStep;
 
+  factory OrderSummaryModel.fromJson(Map<String, dynamic> json) {
+    final isPaid = json['daMua'] == true;
+    return OrderSummaryModel(
+      orderCode: 'HD${json['maHoaDon'] ?? ''}',
+      itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
+      totalPrice: (json['totalPrice'] as num?)?.toInt() ?? 0,
+      status: isPaid ? OrderPaymentStatus.paid : OrderPaymentStatus.pending,
+      progressStep: isPaid ? 3 : 0,
+    );
+  }
+
   String get formattedTotal => formatVnd(totalPrice);
   String get itemCountLabel => '$itemCount cuốn sách';
 }

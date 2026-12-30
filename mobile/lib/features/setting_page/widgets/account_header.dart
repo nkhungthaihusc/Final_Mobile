@@ -45,26 +45,28 @@ class AccountHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Material(
-                color: AppColors.surface,
-                shape: const CircleBorder(),
-                elevation: 1,
-                shadowColor: Colors.black.withValues(alpha: 0.12),
-                child: InkWell(
-                  onTap: onEditTap,
-                  customBorder: const CircleBorder(),
-                  child: const SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: Icon(
-                      Icons.edit_outlined,
-                      color: AppColors.textPrimary,
-                      size: 22,
+              if (user != null) ...[
+                const SizedBox(width: 12),
+                Material(
+                  color: AppColors.surface,
+                  shape: const CircleBorder(),
+                  elevation: 1,
+                  shadowColor: Colors.black.withValues(alpha: 0.12),
+                  child: InkWell(
+                    onTap: onEditTap,
+                    customBorder: const CircleBorder(),
+                    child: const SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.textPrimary,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 20),
@@ -94,7 +96,9 @@ class AccountHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Mã KH: ${user?.makh ?? '--'}',
+                      user == null
+                          ? 'Đăng nhập để quản lý đơn hàng'
+                          : 'Mã KH: ${user!.makh}',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w500,

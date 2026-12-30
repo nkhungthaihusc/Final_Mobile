@@ -1,0 +1,8 @@
+package com.flutter.bookstore.dto;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record LoginRequest(
+        @NotBlank(message = "Vui lòng nhập tên đăng nhập") String tendn,
+        @NotBlank(message = "Vui lòng nhập mật khẩu") String pass) {
+}

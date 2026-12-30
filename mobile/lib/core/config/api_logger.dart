@@ -22,7 +22,12 @@ class ApiLogger extends Interceptor {
         if (options.headers.isNotEmpty)
           [
             'Headers:',
-            ...options.headers.entries.map((e) => '  ${e.key}: ${e.value}'),
+            ...options.headers.entries.map((e) {
+              final value = e.key.toLowerCase() == 'authorization'
+                  ? 'Bearer ***'
+                  : e.value;
+              return '  ${e.key}: $value';
+            }),
           ],
         if (options.queryParameters.isNotEmpty)
           [

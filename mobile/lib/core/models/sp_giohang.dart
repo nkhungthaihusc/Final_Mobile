@@ -1,3 +1,5 @@
+import '../config/app_config.dart';
+
 class SpGioHang {
   SpGioHang({
     this.machitiethd,
@@ -10,19 +12,14 @@ class SpGioHang {
     this.dachon = true,
   });
 
-  factory SpGioHang.fromJson(Map<String, dynamic> json, String baseUrl) {
-    final anhRaw = (json['hinhanh'] ?? '').toString().trim();
-    final anhUrl = anhRaw.isEmpty
-        ? ''
-        : (anhRaw.startsWith('http') ? anhRaw : '$baseUrl/$anhRaw');
-
+  factory SpGioHang.fromJson(Map<String, dynamic> json) {
     return SpGioHang(
       machitiethd: (json['machitiethd'] as num?)?.toInt(),
       id: (json['masach'] ?? '').toString(),
       tensach: (json['tensach'] ?? '').toString(),
       tacgia: (json['tacgia'] ?? '').toString(),
       gia: (json['gia'] as num?)?.toInt() ?? 0,
-      hinhanh: anhUrl,
+      hinhanh: AppConfig.resolveImageUrl(json['hinhanh']?.toString()),
       soluong: (json['soluong'] as num?)?.toInt() ?? 1,
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/models/book_model.dart';
 import '../../../core/models/sp_giohang.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/book_cover_image.dart';
 
 class TheSp extends StatelessWidget {
   final SpGioHang sp;
@@ -111,27 +112,12 @@ class TheSp extends StatelessWidget {
     );
   }
 
-  Widget _hinhSach() {
-    if (sp.hinhanh.startsWith('http')) {
-      return Image.network(
-        sp.hinhanh,
+  Widget _hinhSach() => BookCoverImage(
+        source: sp.hinhanh,
         width: 64,
         height: 88,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _anhMacDinh(),
+        placeholder: _anhMacDinh(),
       );
-    } else if (sp.hinhanh.isNotEmpty) {
-      return Image.asset(
-        sp.hinhanh,
-        width: 64,
-        height: 88,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _anhMacDinh(),
-      );
-    } else {
-      return _anhMacDinh();
-    }
-  }
 
   Widget _anhMacDinh() {
     return Container(

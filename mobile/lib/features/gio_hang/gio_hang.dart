@@ -2,21 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/models/book_model.dart';
-import '../../core/models/sp_giohang.dart';
+import '../../core/providers/auth_provider.dart';
 import '../../core/providers/gio_hang_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_dialogs.dart';
+import '../../core/widgets/app_toast.dart';
+import '../auth/login_page.dart';
 import 'widgets/header_giohang.dart';
 import 'widgets/the_sp.dart';
 
 class GioHangPage extends StatefulWidget {
   const GioHangPage({
     super.key,
-    this.makh = 22,
-    this.dulieuBanDau,
+    this.makh,
+    this.onLoginTap,
+    this.onOrderCompleted,
   });
 
-  final int makh;
-  final List<SpGioHang>? dulieuBanDau;
+  final int? makh;
+  final VoidCallback? onLoginTap;
+  final void Function(int makh, int totalAmount)? onOrderCompleted;
 
   @override
   State<GioHangPage> createState() => _GioHangPageState();
@@ -26,22 +31,31 @@ class _GioHangPageState extends State<GioHangPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final provider = context.read<GioHangProvider>();
-      if (widget.dulieuBanDau != null) {
-        provider.khoiTaoDuLieu(widget.dulieuBanDau!);
-      } else {
-        provider.taiGioHang(widget.makh);
-      }
-    });
+    final explicitMakh = widget.makh;
+    if (explicitMakh != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<GioHangProvider>().taiGioHang(explicitMakh);
+      });
+    }
+  }
+
+  int? _currentMakh(BuildContext context) =>
+      widget.makh ?? context.watch<AuthProvider>().user?.makh;
+
+  void _openLogin() {
+    if (widget.onLoginTap != null) {
+      widget.onLoginTap!();
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+    );
   }
 
   void _baoLoi(String? message) {
     if (!mounted || message == null || message.isEmpty) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    AppToast.error(context, message);
   }
 
   Future<void> _xacNhanXoa({
@@ -49,71 +63,53 @@ class _GioHangPageState extends State<GioHangPage> {
     required String noidung,
     required Future<void> Function() khiDongY,
   }) async {
-    final dongy = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tieude),
-        content: Text(noidung),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xóa', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+    final dongy = await showAppConfirmDialog(
+      context,
+      title: tieude,
+      message: noidung,
+      confirmLabel: 'Xóa',
+      icon: Icons.delete_outline_rounded,
     );
-    if (dongy == true) {
+    if (dongy) {
       await khiDongY();
     }
   }
 
-  void _xoaTatCa(GioHangProvider provider) {
-    if (provider.danhSach.isEmpty) return;
+  void _xoaTatCa(GioHangProvider provider, int? makh) {
+    if (makh == null || provider.danhSach.isEmpty) return;
     _xacNhanXoa(
       tieude: 'Xóa tất cả',
       noidung: 'Bạn muốn xóa toàn bộ sách khỏi giỏ hàng?',
-      khiDongY: () async {
-        final loi = await provider.xoaTatCa(widget.makh);
-        _baoLoi(loi);
-      },
+      khiDongY: () async => _baoLoi(await provider.xoaTatCa(makh)),
     );
   }
 
-  void _xoaDaChon(GioHangProvider provider) {
-    if (!provider.coMucDaChon) return;
+  void _xoaDaChon(GioHangProvider provider, int? makh) {
+    if (makh == null || !provider.coMucDaChon) return;
     _xacNhanXoa(
       tieude: 'Xóa mục đã chọn',
       noidung: 'Bạn muốn xóa các sách đang chọn khỏi giỏ hàng?',
-      khiDongY: () async {
-        final loi = await provider.xoaDaChon(widget.makh);
-        _baoLoi(loi);
-      },
+      khiDongY: () async => _baoLoi(await provider.xoaDaChon(makh)),
     );
   }
 
-  Future<void> _thanhToan(GioHangProvider provider) async {
-    if (provider.tongSoLuong == 0 || provider.dangXuLy) return;
+  Future<void> _thanhToan(GioHangProvider provider, int? makh) async {
+    if (makh == null || provider.tongSoLuong == 0 || provider.dangXuLy) return;
     final tongThanhToan = provider.tongTien;
-    final loi = await provider.thanhToan(widget.makh);
+    final loi = await provider.thanhToan(makh);
     if (!mounted) return;
     if (loi != null) {
       _baoLoi(loi);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Đặt hàng thành công: ${formatVnd(tongThanhToan)}'),
-      ),
-    );
+    widget.onOrderCompleted?.call(makh, tongThanhToan);
+    AppToast.success(context, 'Đặt hàng thành công: ${formatVnd(tongThanhToan)}');
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<GioHangProvider>();
+    final makh = _currentMakh(context);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -124,10 +120,10 @@ class _GioHangPageState extends State<GioHangPage> {
             tongsoluong: provider.tongSoLuong,
             chontatca: provider.chonTatCa,
             onChonTatCa: provider.doiChonTatCa,
-            onXoaTatCa: () => _xoaTatCa(provider),
+            onXoaTatCa: () => _xoaTatCa(provider, makh),
           ),
           const SizedBox(height: 32),
-          Expanded(child: _noiDungDanhSach(provider)),
+          Expanded(child: _noiDungDanhSach(provider, makh)),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             decoration: const BoxDecoration(
@@ -142,8 +138,8 @@ class _GioHangPageState extends State<GioHangPage> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                      onPressed: provider.coMucDaChon
-                          ? () => _xoaDaChon(provider)
+                      onPressed: (makh != null && provider.coMucDaChon)
+                          ? () => _xoaDaChon(provider, makh)
                           : null,
                       icon: const Icon(Icons.delete_outline, size: 20),
                       label: const Text('Xóa mục đã chọn'),
@@ -168,8 +164,10 @@ class _GioHangPageState extends State<GioHangPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: (provider.tongSoLuong > 0 && !provider.dangXuLy)
-                          ? () => _thanhToan(provider)
+                      onPressed: (makh != null &&
+                              provider.tongSoLuong > 0 &&
+                              !provider.dangXuLy)
+                          ? () => _thanhToan(provider, makh)
                           : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -205,7 +203,28 @@ class _GioHangPageState extends State<GioHangPage> {
     );
   }
 
-  Widget _noiDungDanhSach(GioHangProvider provider) {
+  Widget _noiDungDanhSach(GioHangProvider provider, int? makh) {
+    if (makh == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Vui lòng đăng nhập để xem giỏ hàng',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _openLogin,
+                child: const Text('Đăng nhập'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (provider.dangTai) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -219,7 +238,7 @@ class _GioHangPageState extends State<GioHangPage> {
               Text(provider.loi!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: () => provider.taiGioHang(widget.makh),
+                onPressed: () => provider.taiGioHang(makh),
                 child: const Text('Thử lại'),
               ),
             ],
@@ -229,7 +248,7 @@ class _GioHangPageState extends State<GioHangPage> {
     }
     if (provider.danhSach.isEmpty) {
       return RefreshIndicator(
-        onRefresh: () => provider.taiGioHang(widget.makh),
+        onRefresh: () => provider.taiGioHang(makh),
         child: ListView(
           children: const [
             SizedBox(height: 120),
@@ -239,7 +258,7 @@ class _GioHangPageState extends State<GioHangPage> {
       );
     }
     return RefreshIndicator(
-      onRefresh: () => provider.taiGioHang(widget.makh),
+      onRefresh: () => provider.taiGioHang(makh),
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: provider.danhSach.length,

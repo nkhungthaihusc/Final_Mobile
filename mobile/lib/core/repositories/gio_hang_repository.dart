@@ -9,13 +9,26 @@ class GioHangRepository {
   Future<List<SpGioHang>> layGioHang(int makh) async {
     try {
       final res = await _dio.get('/api/giohang/$makh');
-      final data = res.data as List<dynamic>;
-      return data
-          .map((e) =>
-              SpGioHang.fromJson(e as Map<String, dynamic>, AppConfig.baseUrl))
+      return (res.data as List<dynamic>)
+          .map((e) => SpGioHang.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
-      throw _loi(e, 'Không tải được giỏ hàng');
+      throw AppConfig.parseError(e, 'Không tải được giỏ hàng');
+    }
+  }
+
+  Future<void> themVaoGio({
+    required int makh,
+    required String masach,
+    int soluong = 1,
+  }) async {
+    try {
+      await _dio.post(
+        '/api/giohang/them',
+        data: {'makh': makh, 'masach': masach, 'soluong': soluong},
+      );
+    } on DioException catch (e) {
+      throw AppConfig.parseError(e, 'Không thêm được sách vào giỏ hàng');
     }
   }
 
@@ -26,7 +39,7 @@ class GioHangRepository {
         queryParameters: {'soluong': soluong},
       );
     } on DioException catch (e) {
-      throw _loi(e, 'Lỗi cập nhật số lượng');
+      throw AppConfig.parseError(e, 'Lỗi cập nhật số lượng');
     }
   }
 
@@ -34,7 +47,7 @@ class GioHangRepository {
     try {
       await _dio.delete('/api/giohang/$machitiethd');
     } on DioException catch (e) {
-      throw _loi(e, 'Lỗi xóa sản phẩm');
+      throw AppConfig.parseError(e, 'Lỗi xóa sản phẩm');
     }
   }
 
@@ -42,7 +55,7 @@ class GioHangRepository {
     try {
       await _dio.delete('/api/giohang/xoa-tat-ca/$makh');
     } on DioException catch (e) {
-      throw _loi(e, 'Lỗi xóa tất cả');
+      throw AppConfig.parseError(e, 'Lỗi xóa tất cả');
     }
   }
 
@@ -53,12 +66,7 @@ class GioHangRepository {
         data: {'makh': makh, 'dsMaChiTiet': dsMaChiTiet},
       );
     } on DioException catch (e) {
-      throw _loi(e, 'Thanh toán thất bại');
+      throw AppConfig.parseError(e, 'Thanh toán thất bại');
     }
-  }
-
-  Exception _loi(DioException e, String message) {
-    final code = e.response?.statusCode;
-    return Exception(code != null ? '$message ($code)' : '$message (lỗi kết nối)');
   }
 }

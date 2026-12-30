@@ -1,88 +1,46 @@
 package com.flutter.bookstore.entity;
 
-import org.springframework.data.annotation.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "KhachHang")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class KhachHang {
     @Id
-    @Column
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private String makh;
-    @Column
+    @Column(name = "makh")
+    private Long makh;
+
+    @Column(name = "hoten")
     private String hoten;
-    @Column
+
+    @Column(name = "diachi")
     private String diachi;
-    @Column
+
+    @Column(name = "sodt")
     private String sodt;
-    @Column
+
+    @Column(name = "email")
     private String email;
-    @Column
+
+    @Column(name = "tendn")
     private String tendn;
-    @Column
+
+    @JsonIgnore
+    @Column(name = "pass")
     private String pass;
-	public KhachHang() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
-	public KhachHang(String makh, String hoten, String diachi, String sodt, String email, String tendn, String pass) {
-		super();
-		this.makh = makh;
-		this.hoten = hoten;
-		this.diachi = diachi;
-		this.sodt = sodt;
-		this.email = email;
-		this.tendn = tendn;
-		this.pass = pass;
-	}
-	public String getMakh() {
-		return makh;
-	}
-	public void setMakh(String makh) {
-		this.makh = makh;
-	}
-	public String getHoten() {
-		return hoten;
-	}
-	public void setHoten(String hoten) {
-		this.hoten = hoten;
-	}
-	public String getDiachi() {
-		return diachi;
-	}
-	public void setDiachi(String diachi) {
-		this.diachi = diachi;
-	}
-	public String getSodt() {
-		return sodt;
-	}
-	public void setSodt(String sodt) {
-		this.sodt = sodt;
-	}
-	public String getEmail() {
-		return email;
-	}
-	public void setEmail(String email) {
-		this.email = email;
-	}
-	public String getTendn() {
-		return tendn;
-	}
-	public void setTendn(String tendn) {
-		this.tendn = tendn;
-	}
-	public String getPass() {
-		return pass;
-	}
-	public void setPass(String pass) {
-		this.pass = pass;
-	}
-    
-    
 }

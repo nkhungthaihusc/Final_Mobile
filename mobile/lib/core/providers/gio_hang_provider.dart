@@ -22,9 +22,10 @@ class GioHangProvider extends ChangeNotifier {
 
   bool get coMucDaChon => danhSach.any((sp) => sp.dachon);
 
-  void khoiTaoDuLieu(List<SpGioHang> data) {
-    danhSach = List<SpGioHang>.from(data);
+  void clear() {
+    danhSach = [];
     dangTai = false;
+    dangXuLy = false;
     loi = null;
     notifyListeners();
   }
@@ -42,6 +43,16 @@ class GioHangProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String?> themVaoGio(int makh, String masach, {int soluong = 1}) async {
+    try {
+      await _repo.themVaoGio(makh: makh, masach: masach, soluong: soluong);
+      await taiGioHang(makh);
+      return null;
+    } catch (e) {
+      return _thongBaoLoi(e);
+    }
+  }
+
   void chonSanPham(SpGioHang sp, bool value) {
     sp.dachon = value;
     notifyListeners();
@@ -54,24 +65,14 @@ class GioHangProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> tangSoLuong(SpGioHang sp) async {
-    final slMoi = sp.soluong + 1;
-    sp.soluong = slMoi;
-    notifyListeners();
-    if (sp.machitiethd == null) return null;
-    try {
-      await _repo.capNhatSoLuong(sp.machitiethd!, slMoi);
-      return null;
-    } catch (e) {
-      sp.soluong = slMoi - 1;
-      notifyListeners();
-      return _thongBaoLoi(e);
-    }
-  }
+  Future<String?> tangSoLuong(SpGioHang sp) => _capNhatSoLuong(sp, 1);
 
-  Future<String?> giamSoLuong(SpGioHang sp) async {
-    if (sp.soluong <= 1) return null;
-    final slMoi = sp.soluong - 1;
+  Future<String?> giamSoLuong(SpGioHang sp) => _capNhatSoLuong(sp, -1);
+
+  Future<String?> _capNhatSoLuong(SpGioHang sp, int delta) async {
+    final slCu = sp.soluong;
+    final slMoi = slCu + delta;
+    if (slMoi < 1) return null;
     sp.soluong = slMoi;
     notifyListeners();
     if (sp.machitiethd == null) return null;
@@ -79,7 +80,7 @@ class GioHangProvider extends ChangeNotifier {
       await _repo.capNhatSoLuong(sp.machitiethd!, slMoi);
       return null;
     } catch (e) {
-      sp.soluong = slMoi + 1;
+      sp.soluong = slCu;
       notifyListeners();
       return _thongBaoLoi(e);
     }

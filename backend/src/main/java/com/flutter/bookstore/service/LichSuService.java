@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.flutter.bookstore.dto.LichSuItemDto;
+import com.flutter.bookstore.dto.OrderSummaryDto;
 import com.flutter.bookstore.entity.ChiTietHoaDon;
 import com.flutter.bookstore.entity.HoaDon;
 import com.flutter.bookstore.repository.ChiTietHoaDonRepository;
@@ -56,5 +57,21 @@ public class LichSuService {
                             hd != null ? hd.getNgayMua() : null);
                 })
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderSummaryDto layDonMoiNhat(Long maKH) {
+        List<HoaDon> dsHoaDon = hoaDonRepo.findByMaKHOrderByNgayMuaDesc(maKH);
+        if (dsHoaDon.isEmpty()) {
+            return null;
+        }
+        HoaDon hd = dsHoaDon.get(0);
+        List<ChiTietHoaDon> items = chiTietRepo.findAllByMaHoaDonIn(List.of(hd.getMaHoaDon()));
+        int itemCount = items.stream().mapToInt(ChiTietHoaDon::getSoLuongMua).sum();
+        long totalPrice = items.stream()
+                .mapToLong(ct -> ct.getSach().getGia() * ct.getSoLuongMua())
+                .sum();
+        boolean daThanhToan = Boolean.TRUE.equals(hd.getDaMua());
+        return new OrderSummaryDto(hd.getMaHoaDon(), itemCount, totalPrice, daThanhToan, hd.getNgayMua());
     }
 }

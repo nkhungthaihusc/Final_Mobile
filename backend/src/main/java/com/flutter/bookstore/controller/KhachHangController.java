@@ -1,187 +1,86 @@
 package com.flutter.bookstore.controller;
 
-import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Controller;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.flutter.bookstore.entity.KhachHang;
+import com.flutter.bookstore.config.ApiResponse;
+import com.flutter.bookstore.dto.AuthResponse;
+import com.flutter.bookstore.dto.ChangePasswordRequest;
+import com.flutter.bookstore.dto.KhachHangDto;
+import com.flutter.bookstore.dto.LoginRequest;
+import com.flutter.bookstore.dto.RegisterRequest;
+import com.flutter.bookstore.dto.UpdateProfileRequest;
+import com.flutter.bookstore.security.AuthUser;
 import com.flutter.bookstore.service.KhachHangService;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
-@Controller
+@RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
+@Tag(name = "1. Xác thực & Tài khoản", description = "Đăng nhập, đăng ký, đăng xuất, xem/sửa hồ sơ và đổi mật khẩu (JWT)")
 public class KhachHangController {
-	@Autowired
-    private KhachHangService khser;
 
-    @Autowired
-    private BCryptPasswordEncoder passEncoder;
-
-    // DTO nhận dữ liệu đăng nhập từ Flutter
-    public record LoginRequest(
-        String tendn,
-        String pass
-    ) {}
-
-    // DTO nhận dữ liệu đăng ký từ Flutter
-    public record RegisterRequest(
-        String hoten,
-        String diachi,
-        String sodt,
-        String email,
-        String tendn,
-        String pass
-    ) {}
-
-    // Hàm tạo phản hồi JSON
-    private ResponseEntity<Map<String, Object>> response(
-            HttpStatus status,
-            boolean success,
-            String message) {
-
-        return ResponseEntity.status(status).body(
-            Map.of(
-                "success", success,
-                "message", message
-            )
-        );
-    }
-
-    // =========================
-    // ĐĂNG NHẬP
-    // =========================
+    private final KhachHangService khachHangService;
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> dangNhap(
-            @RequestBody LoginRequest request,
-            HttpSession session) {
-
-        if (request.tendn() == null ||
-            request.pass() == null ||
-            request.tendn().isBlank() ||
-            request.pass().isEmpty()) {
-
-            return response(
-                HttpStatus.BAD_REQUEST,
-                false,
-                "Vui lòng nhập đầy đủ thông tin."
-            );
-        }
-
-        String tendn = request.tendn().trim();
-
-        KhachHang kh = khser.timkh(tendn);
-
-        if (kh == null ||
-            !passEncoder.matches(request.pass(), kh.getPass())) {
-
-            return response(
-                HttpStatus.UNAUTHORIZED,
-                false,
-                "Tên đăng nhập hoặc mật khẩu không chính xác."
-            );
-        }
-
-        // Lưu khách hàng vào session
-        session.setAttribute("kh", kh);
-
-        return response(
-            HttpStatus.OK,
-            true,
-            "Đăng nhập thành công."
-        );
+    @SecurityRequirements
+    @Operation(summary = "Đăng nhập", description = "Trả về JWT token (`data.token`) và thông tin khách hàng (`data.user`)")
+    public ResponseEntity<ApiResponse<AuthResponse>> dangNhap(@Valid @RequestBody LoginRequest request) {
+        AuthResponse auth = khachHangService.dangNhap(request);
+        return ResponseEntity.ok(ApiResponse.success("Đăng nhập thành công", auth));
     }
-
-    // =========================
-    // ĐĂNG KÝ
-    // =========================
 
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> dangKy(
-            @RequestBody RegisterRequest request) {
-
-        if (request.hoten() == null ||
-            request.diachi() == null ||
-            request.sodt() == null ||
-            request.email() == null ||
-            request.tendn() == null ||
-            request.pass() == null ||
-            request.hoten().isBlank() ||
-            request.diachi().isBlank() ||
-            request.sodt().isBlank() ||
-            request.email().isBlank() ||
-            request.tendn().isBlank() ||
-            request.pass().isEmpty()) {
-
-            return response(
-                HttpStatus.BAD_REQUEST,
-                false,
-                "Vui lòng nhập đầy đủ thông tin."
-            );
-        }
-
-        String tendn = request.tendn().trim();
-
-        // Kiểm tra tên đăng nhập đã tồn tại
-        if (khser.timkh(tendn) != null) {
-
-            return response(
-                HttpStatus.CONFLICT,
-                false,
-                "Tên đăng nhập đã tồn tại."
-            );
-        }
-
-        // Mã hóa mật khẩu
-        String mkmh = passEncoder.encode(request.pass());
-
-        // Tạo khách hàng
-        KhachHang kh = new KhachHang();
-        kh.setHoten(request.hoten().trim());
-        kh.setDiachi(request.diachi().trim());
-        kh.setSodt(request.sodt().trim());
-        kh.setEmail(request.email().trim());
-        kh.setTendn(tendn);
-        kh.setMakh(mkmh);
-
-        // Lưu vào database
-        khser.themKhachHang(kh);
-
-        return response(
-            HttpStatus.CREATED,
-            true,
-            "Đăng ký thành công."
-        );
+    @SecurityRequirements
+    @Operation(summary = "Đăng ký tài khoản", description = "Tạo tài khoản mới và trả về luôn JWT token (`data.token`)")
+    public ResponseEntity<ApiResponse<AuthResponse>> dangKy(@Valid @RequestBody RegisterRequest request) {
+        AuthResponse auth = khachHangService.dangKy(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Đăng ký thành công", auth));
     }
 
-    // =========================
-    // ĐĂNG XUẤT
-    // =========================
-
     @PostMapping("/logout")
-    public ResponseEntity<Map<String, Object>> dangXuat(
-            HttpServletRequest request) {
+    @SecurityRequirements
+    @Operation(summary = "Đăng xuất", description = "JWT stateless: phía client xóa token đã lưu")
+    public ResponseEntity<ApiResponse<Void>> dangXuat() {
+        return ResponseEntity.ok(ApiResponse.success("Đăng xuất thành công"));
+    }
 
-        // Lấy session hiện tại, không tự tạo session mới
-        HttpSession session = request.getSession(false);
+    @GetMapping("/me")
+    @Operation(summary = "Lấy thông tin tài khoản hiện tại", description = "Cần Bearer JWT token")
+    public ResponseEntity<ApiResponse<KhachHangDto>> layThongTin(
+            @Parameter(hidden = true) @AuthenticationPrincipal AuthUser user) {
+        return ResponseEntity.ok(ApiResponse.success(khachHangService.layThongTin(user.maKH())));
+    }
 
-        if (session != null) {
-            session.invalidate();
-        }
+    @PutMapping("/profile")
+    @Operation(summary = "Cập nhật thông tin cá nhân", description = "Cần Bearer JWT token")
+    public ResponseEntity<ApiResponse<KhachHangDto>> capNhatThongTin(
+            @Parameter(hidden = true) @AuthenticationPrincipal AuthUser user,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        KhachHangDto updated = khachHangService.capNhatThongTin(user.maKH(), request);
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật thông tin thành công", updated));
+    }
 
-        return response(
-            HttpStatus.OK,
-            true,
-            "Đăng xuất thành công."
-        );
+    @PutMapping("/change-password")
+    @Operation(summary = "Đổi mật khẩu", description = "Cần Bearer JWT token")
+    public ResponseEntity<ApiResponse<Void>> doiMatKhau(
+            @Parameter(hidden = true) @AuthenticationPrincipal AuthUser user,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        khachHangService.doiMatKhau(user.maKH(), request);
+        return ResponseEntity.ok(ApiResponse.success("Đổi mật khẩu thành công"));
     }
 }

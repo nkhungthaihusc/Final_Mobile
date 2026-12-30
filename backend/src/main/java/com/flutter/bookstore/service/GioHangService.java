@@ -3,6 +3,7 @@ package com.flutter.bookstore.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,20 +66,32 @@ public class GioHangService {
     }
 
     @Transactional
-    public void capNhatSoLuong(Long machitiethd, int soluong) {
+    public void capNhatSoLuong(Long maKH, Long machitiethd, int soluong) {
+        ChiTietHoaDon ct = chiTietRepo.findById(machitiethd)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy mục giỏ hàng"));
+        verifyItemOwner(maKH, ct);
         if (soluong <= 0) {
             chiTietRepo.deleteById(machitiethd);
             return;
         }
-        ChiTietHoaDon ct = chiTietRepo.findById(machitiethd)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy mục giỏ hàng"));
         ct.setSoLuongMua(soluong);
         chiTietRepo.save(ct);
     }
 
     @Transactional
-    public void xoaMot(Long machitiethd) {
+    public void xoaMot(Long maKH, Long machitiethd) {
+        ChiTietHoaDon ct = chiTietRepo.findById(machitiethd)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy mục giỏ hàng"));
+        verifyItemOwner(maKH, ct);
         chiTietRepo.deleteById(machitiethd);
+    }
+
+    private void verifyItemOwner(Long maKH, ChiTietHoaDon ct) {
+        HoaDon hd = hoaDonRepo.findById(ct.getMaHoaDon())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy giỏ hàng"));
+        if (!maKH.equals(hd.getMaKH())) {
+            throw new AccessDeniedException("Bạn không có quyền thao tác mục giỏ hàng này");
+        }
     }
 
     @Transactional
