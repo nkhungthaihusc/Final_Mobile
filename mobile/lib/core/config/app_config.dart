@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import 'api_logger.dart';
+
 class AppConfig {
   const AppConfig._();
 
@@ -23,5 +25,7 @@ class AppConfig {
       baseUrl: baseUrl,
       headers: headers(),
     ),
-  );
+  )..interceptors.addAll([
+      if (kDebugMode) ApiLogger(),
+    ]);
 }
