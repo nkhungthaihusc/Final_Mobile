@@ -1,6 +1,8 @@
 //thẻ sản phẩm
 import 'package:flutter/material.dart';
-import '../models/sp_giohang.dart';
+import '../../../core/models/book_model.dart';
+import '../../../core/models/sp_giohang.dart';
+import '../../../core/theme/app_colors.dart';
 
 class TheSp extends StatelessWidget {
   final SpGioHang sp;
@@ -23,14 +25,14 @@ class TheSp extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F4F6),
+        color: AppColors.fieldSurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Checkbox(
             value: sp.dachon,
-            activeColor: const Color(0xFFE8630A),
+            activeColor: AppColors.primary,
             onChanged: (v) => onChon(v ?? false),
           ),
           ClipRRect(
@@ -53,11 +55,14 @@ class TheSp extends StatelessWidget {
                 ),
                 Text(
                   sp.tacgia,
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  dinhdangTien(sp.gia),
+                  formatVnd(sp.gia),
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -69,9 +74,9 @@ class TheSp extends StatelessWidget {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFE0E0E0)),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -133,7 +138,7 @@ class TheSp extends StatelessWidget {
       width: 64,
       height: 88,
       color: const Color(0xFFFFE5D0),
-      child: const Icon(Icons.menu_book, color: Color(0xFFE8630A)),
+      child: const Icon(Icons.menu_book, color: AppColors.primary),
     );
   }
 }

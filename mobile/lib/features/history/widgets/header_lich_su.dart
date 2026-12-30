@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+
 class HeaderLichSu extends StatelessWidget {
   final String tenKhachHang;
   final String maKhachHang;
@@ -30,7 +32,7 @@ class HeaderLichSu extends StatelessWidget {
             44,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFFFFA755),
+            gradient: AppColors.headerGradient,
             borderRadius: BorderRadius.vertical(
               bottom: Radius.circular(28),
             ),
@@ -46,12 +48,12 @@ class HeaderLichSu extends StatelessWidget {
                       width: 38,
                       height: 38,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.chevron_left,
-                        color: Colors.black87,
+                        color: AppColors.textPrimary,
                         size: 26,
                       ),
                     ),
@@ -62,7 +64,7 @@ class HeaderLichSu extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -79,7 +81,7 @@ class HeaderLichSu extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -88,7 +90,7 @@ class HeaderLichSu extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -100,7 +102,7 @@ class HeaderLichSu extends StatelessWidget {
                         width: 64,
                         height: 74,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.surface,
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
@@ -123,7 +125,7 @@ class HeaderLichSu extends StatelessWidget {
                           width: 24,
                           height: 24,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFF58220),
+                            color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -147,7 +149,7 @@ class HeaderLichSu extends StatelessWidget {
           child: Container(
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -162,8 +164,8 @@ class HeaderLichSu extends StatelessWidget {
               onChanged: onSearchChanged,
               decoration: const InputDecoration(
                 hintText: 'Tìm đơn hàng',
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 15),
-                prefixIcon: Icon(Icons.search, color: Colors.grey),
+                hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 15),
+                prefixIcon: Icon(Icons.search, color: AppColors.textMuted),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 12),
               ),

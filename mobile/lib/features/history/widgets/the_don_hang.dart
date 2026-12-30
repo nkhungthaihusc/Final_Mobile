@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../models/don_hang.dart';
+import '../../../core/models/book_model.dart';
+import '../../../core/models/don_hang.dart';
+import '../../../core/theme/app_colors.dart';
 
 class TheDonHang extends StatelessWidget {
   final DonHang donHang;
@@ -15,18 +17,18 @@ class TheDonHang extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badgeBg = donHang.daThanhToan
-        ? const Color(0xFFD8F3E2)
+        ? AppColors.successBg
         : const Color(0xFFFFE5D3);
     final badgeText = donHang.daThanhToan
-        ? const Color(0xFF1E8E4E)
-        : const Color(0xFFD66A25);
+        ? AppColors.successText
+        : AppColors.primary;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
@@ -74,7 +76,7 @@ class TheDonHang extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black87,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -104,15 +106,18 @@ class TheDonHang extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'SL: ${donHang.soLuong}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    formatTienVnd(donHang.gia),
+                    formatVnd(donHang.gia),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black87,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -121,12 +126,15 @@ class TheDonHang extends StatelessWidget {
                     children: [
                       Text(
                         'Mã đơn: ${donHang.maDon}',
-                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                      Icon(
+                      const Icon(
                         Icons.chevron_right,
                         size: 20,
-                        color: Colors.grey[600],
+                        color: AppColors.textSecondary,
                       ),
                     ],
                   ),

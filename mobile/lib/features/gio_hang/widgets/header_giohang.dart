@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/sp_giohang.dart';
+import '../../../core/models/book_model.dart';
+import '../../../core/theme/app_colors.dart';
 
 
 class HeaderGioHang extends StatelessWidget {
@@ -27,11 +28,7 @@ class HeaderGioHang extends StatelessWidget {
       children: [
         Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFFFFA44B), Color(0xFFFF8F33)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: AppColors.headerGradient,
           ),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
           child: SafeArea(
@@ -45,15 +42,15 @@ class HeaderGioHang extends StatelessWidget {
                       onPressed: onQuayLai ?? () => Navigator.maybePop(context),
                       icon: const Icon(Icons.arrow_back_ios_new, size: 18),
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF1A1A1A),
+                        backgroundColor: AppColors.surface,
+                        foregroundColor: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 12),
                     const Text(
                       'Giỏ hàng',
                       style: TextStyle(
-                        color: Color(0xFF1A1A1A),
+                        color: AppColors.textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -68,9 +65,9 @@ class HeaderGioHang extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            dinhdangTien(tongtien),
+                            formatVnd(tongtien),
                             style: const TextStyle(
-                              color: Color(0xFF1A1A1A),
+                              color: AppColors.textPrimary,
                               fontSize: 30,
                               fontWeight: FontWeight.bold,
                             ),
@@ -88,7 +85,7 @@ class HeaderGioHang extends StatelessWidget {
                     const Icon(
                       Icons.shopping_basket,
                       size: 64,
-                      color: Color(0xFFE8630A),
+                      color: AppColors.primary,
                     ),
                   ],
                 ),
@@ -103,7 +100,7 @@ class HeaderGioHang extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(24),
               boxShadow: const [
                 BoxShadow(
@@ -126,7 +123,7 @@ class HeaderGioHang extends StatelessWidget {
                           onChanged: (value) {
                             if (value != null) onChonTatCa(value);
                           },
-                          activeColor: const Color(0xFFFF8F33),
+                          activeColor: AppColors.primary,
                         ),
                         const Flexible(
                           child: Text(
@@ -139,7 +136,7 @@ class HeaderGioHang extends StatelessWidget {
                     ),
                   ),
                 ),
-                Container(width: 1, height: 24, color: const Color(0xFFE0E0E0)),
+                Container(width: 1, height: 24, color: AppColors.divider),
                 Expanded(
                   child: InkWell(
                     onTap: onXoaTatCa,
