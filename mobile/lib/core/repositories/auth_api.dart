@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+
 // add dependencies: cookie_jar, dio_cookie_manager
 
 class AuthApi {
@@ -23,21 +24,13 @@ class AuthApi {
     );
 
     // Tự động lưu và gửi cookie JSESSIONID
-    _dio.interceptors.add(
-      CookieManager(_cookieJar),
-    );
+    _dio.interceptors.add(CookieManager(_cookieJar));
   }
 
   // Xử lý chung các yêu cầu POST
-  Future<void> _post(
-    String path,
-    Map<String, dynamic> data,
-  ) async {
+  Future<void> _post(String path, Map<String, dynamic> data) async {
     try {
-      final response = await _dio.post(
-        path,
-        data: data,
-      );
+      final response = await _dio.post(path, data: data);
 
       final result = response.data;
 
@@ -50,7 +43,6 @@ class AuthApi {
             ? result['message'] ?? 'Yêu cầu thất bại.'
             : 'Phản hồi không hợp lệ từ máy chủ.',
       );
-
     } on DioException catch (e) {
       final result = e.response?.data;
 
@@ -58,9 +50,7 @@ class AuthApi {
         throw Exception(result['message']);
       }
 
-      throw Exception(
-        'Không thể kết nối máy chủ: ${e.message}',
-      );
+      throw Exception('Không thể kết nối máy chủ: ${e.message}');
     }
   }
 
@@ -68,17 +58,8 @@ class AuthApi {
   // ĐĂNG NHẬP
   // =========================
 
-  Future<void> login({
-    required String tendn,
-    required String pass,
-  }) async {
-    await _post(
-      '/api/auth/login',
-      {
-        'tendn': tendn,
-        'pass': pass,
-      },
-    );
+  Future<void> login({required String tendn, required String pass}) async {
+    await _post('/api/auth/login', {'tendn': tendn, 'pass': pass});
   }
 
   // =========================
@@ -93,17 +74,14 @@ class AuthApi {
     required String tendn,
     required String pass,
   }) async {
-    await _post(
-      '/api/auth/register',
-      {
-        'hoten': hoten,
-        'diachi': diachi,
-        'sodt': sodt,
-        'email': email,
-        'tendn': tendn,
-        'pass': pass,
-      },
-    );
+    await _post('/api/auth/register', {
+      'hoten': hoten,
+      'diachi': diachi,
+      'sodt': sodt,
+      'email': email,
+      'tendn': tendn,
+      'pass': pass,
+    });
   }
 
   // =========================
@@ -111,9 +89,6 @@ class AuthApi {
   // =========================
 
   Future<void> logout() async {
-    await _post(
-      '/api/auth/logout',
-      {},
-    );
+    await _post('/api/auth/logout', {});
   }
 }
