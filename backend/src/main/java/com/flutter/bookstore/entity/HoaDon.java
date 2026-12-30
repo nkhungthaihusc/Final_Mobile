@@ -1,8 +1,17 @@
 package com.flutter.bookstore.entity;
 
 import java.time.LocalDateTime;
-import jakarta.persistence.*;
-import lombok.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "hoadon")
@@ -14,14 +23,14 @@ public class HoaDon {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "MaHoaDon")
-    private Long mahoadon;
+    private Long maHoaDon;
 
     @Column(name = "makh")
-    private Long makh;
+    private Long maKH;
 
     @Column(name = "NgayMua")
-    private LocalDateTime ngaymua;
+    private LocalDateTime ngayMua;
 
     @Column(name = "damua")
-    private Boolean damua;
+    private Boolean daMua;
 }

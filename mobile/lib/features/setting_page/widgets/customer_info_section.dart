@@ -29,7 +29,7 @@ class CustomerInfoSection extends StatelessWidget {
         _InfoRow(
           icon: Icons.person_outline_rounded,
           label: 'Tên đăng nhập',
-          value: user?.hoten ?? '--',
+          value: user?.tendn ?? '--',
         ),
         const SizedBox(height: 10),
         _InfoRow(

@@ -1,132 +1,7 @@
-import 'package:final_mobile/core/repositories/auth_api.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  const baseUrl = String.fromEnvironment('API_BASE_URL',defaultValue: 'http://10.0.2.2:8080',);
-  final authApi = AuthApi(baseUrl: baseUrl,);
-  runApp(AuthDemoApp(authApi: authApi),);
-}
-
-class AuthDemoApp extends StatefulWidget {
-  final AuthApi authApi;
-
-  const AuthDemoApp({super.key,required this.authApi,});
-
-  @override
-  State<AuthDemoApp> createState() => _AuthDemoAppState();
-}
-
-class _AuthDemoAppState extends State<AuthDemoApp> {
-
-  bool _daDangNhap = false;
-
-  // ĐĂNG NHẬP
-  Future<void> _login(String tendn,String pass,) async {
-    await widget.authApi.login(tendn: tendn, pass: pass,);
-
-    if (!mounted) return;
-
-    setState(() {_daDangNhap = true;});
-  }
-
-  // ĐĂNG KÝ
-  Future<void> _register(RegisterData data) async {
-
-    await widget.authApi.register(
-      hoten: data.hoten,
-      diachi: data.diachi,
-      sodt: data.sodt,
-      email: data.email,
-      tendn: data.tendn,
-      pass: data.pass,
-    );
-  }
-
-  // ĐĂNG XUẤT
-  Future<void> _logout() async {
-
-    await widget.authApi.logout();
-
-    if (!mounted) return;
-
-    setState(() {_daDangNhap = false;});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Xác thực tài khoản',
-
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: AuthColors.background,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AuthColors.orange,
-        ),
-      ),
-
-      home: _daDangNhap
-          ? HomePage(onLogout: _logout)
-          : LoginPage(
-              onLogin: _login,
-              onRegister: _register,
-            ),
-    );
-  }
-}
-
-class HomePage extends StatelessWidget {
-
-  final Future<void> Function() onLogout;
-
-  const HomePage({super.key,required this.onLogout,});
-
-  @override
-  Widget build(BuildContext context) {
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('BOOK STORE'),
-
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-
-            tooltip: 'Đăng xuất',
-
-            onPressed: () async {
-              try {
-
-                await onLogout();
-
-              } catch (e) {
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(e.toString()),
-                  ),
-                );
-
-              }
-            },
-          ),
-        ],
-      ),
-
-      body: const Center(
-        child: Text(
-          'Đăng nhập thành công!',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-}
+import '../../core/providers/auth_provider.dart';
 
 /// Màu sắc dùng chung cho hai màn hình xác thực.
 class AuthColors {
@@ -170,17 +45,7 @@ class RegisterData {
 }
 
 class LoginPage extends StatefulWidget {
-  /// Callback để kết nối API đăng nhập. Để null khi chỉ chạy thử giao diện.
-  final Future<void> Function(String tenDangNhap, String matKhau)? onLogin;
-
-  /// Truyền callback đăng ký tiếp sang RegisterPage.
-  final Future<void> Function(RegisterData data)? onRegister;
-
-  const LoginPage({
-    super.key,
-    this.onLogin,
-    this.onRegister,
-  });
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -220,26 +85,18 @@ class _LoginPageState extends State<LoginPage> {
     // validate() gọi validator của tất cả TextFormField trong Form.
     if (!_formKey.currentState!.validate() || _isLoading) return;
 
-    // Chưa truyền callback nghĩa là ứng dụng mới chạy ở chế độ giao diện.
-    if (widget.onLogin == null) {
-      _showMessage('Dữ liệu hợp lệ. Bạn chưa kết nối API đăng nhập.');
+    setState(() => _isLoading = true);
+    final loi = await context.read<AuthProvider>().login(
+          tendn: _usernameController.text.trim(),
+          pass: _passwordController.text,
+        );
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    if (loi != null) {
+      _showMessage(loi);
       return;
     }
-
-    setState(() => _isLoading = true);
-    try {
-      await widget.onLogin!(
-        _usernameController.text.trim(),
-        _passwordController.text, // Không trim mật khẩu vì dấu cách có thể hợp lệ.
-      );
-      if (!mounted) return;
-      _showMessage('Đăng nhập thành công.');
-    } catch (_) {
-      if (!mounted) return;
-      _showMessage('Không thể đăng nhập. Vui lòng kiểm tra thông tin và thử lại.');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    _showMessage('Đăng nhập thành công.');
   }
 
   void _showMessage(String message) {
@@ -251,7 +108,7 @@ class _LoginPageState extends State<LoginPage> {
   void _openRegisterPage() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RegisterPage(onRegister: widget.onRegister),
+        builder: (_) => const RegisterPage(),
       ),
     );
   }
@@ -339,12 +196,7 @@ class _LoginPageState extends State<LoginPage> {
 }
 
 class RegisterPage extends StatefulWidget {
-  final Future<void> Function(RegisterData data)? onRegister;
-
-  const RegisterPage({
-    super.key,
-    this.onRegister,
-  });
+  const RegisterPage({super.key});
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -426,39 +278,29 @@ class _RegisterPageState extends State<RegisterPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate() || _isLoading) return;
 
-    if (widget.onRegister == null) {
-      _showMessage('Dữ liệu hợp lệ. Bạn chưa kết nối API đăng ký.');
-      return;
-    }
-
-    // Bỏ khoảng trắng thừa ở dữ liệu thông thường; không chỉnh sửa mật khẩu.
     final phone = _phoneController.text.trim();
     final normalizedPhone = phone.replaceAll(RegExp(r'[\s().-]'), '');
 
-    final data = RegisterData(
-      hoten: _nameController.text.trim(),
-      diachi: _addressController.text.trim(),
-      email: _emailController.text.trim(),
-      sodt: normalizedPhone,
-      tendn: _usernameController.text.trim(),
-      pass: _passwordController.text,
-    );
-
     setState(() => _isLoading = true);
-    try {
-      await widget.onRegister!(data);
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      Navigator.of(context).pop();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Đăng ký thành công.')),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      _showMessage('Không thể đăng ký. Vui lòng kiểm tra thông tin và thử lại.');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    final loi = await context.read<AuthProvider>().register(
+          hoten: _nameController.text.trim(),
+          diachi: _addressController.text.trim(),
+          sodt: normalizedPhone,
+          email: _emailController.text.trim(),
+          tendn: _usernameController.text.trim(),
+          pass: _passwordController.text,
+        );
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    if (loi != null) {
+      _showMessage(loi);
+      return;
     }
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Đăng ký thành công.')),
+    );
   }
 
   void _showMessage(String message) {
@@ -698,7 +540,7 @@ class _AuthPageFrame extends StatelessWidget {
                               width: 42,
                               height: 42,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.24),
+                                color: Colors.white.withValues(alpha: 0.24),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: const Icon(
@@ -756,7 +598,7 @@ class _AuthPageFrame extends StatelessWidget {
                               width: 66,
                               height: 66,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.22),
+                                color: Colors.white.withValues(alpha: 0.22),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -880,7 +722,7 @@ class _AuthSubmitButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AuthColors.orange,
-          disabledBackgroundColor: AuthColors.orange.withOpacity(0.55),
+          disabledBackgroundColor: AuthColors.orange.withValues(alpha: 0.55),
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(

@@ -13,7 +13,7 @@ class AccountHeader extends StatelessWidget {
     this.onEditTap,
   });
 
-  final KhachHang user;
+  final KhachHang? user;
   final VoidCallback? onEditTap;
 
   @override

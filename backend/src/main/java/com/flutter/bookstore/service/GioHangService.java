@@ -25,19 +25,19 @@ public class GioHangService {
 
     @Transactional(readOnly = true)
     public List<GioHangItemDto> layGioHang(Long makh) {
-        HoaDon gio = hoaDonRepo.findFirstByMakhAndDamuaFalse(makh).orElse(null);
+        HoaDon gio = hoaDonRepo.findFirstByMaKHAndDaMuaFalse(makh).orElse(null);
         if (gio == null) {
             return List.of();
         }
-        return chiTietRepo.findGioHangByMahoadon(gio.getMahoadon()).stream()
+        return chiTietRepo.findGioHangByMaHoaDon(gio.getMaHoaDon()).stream()
                 .map(ct -> new GioHangItemDto(
-                        ct.getMachitiethd(),
-                        ct.getSach().getMasach(),
-                        ct.getSach().getTensach(),
-                        ct.getSach().getTacgia(),
+                        ct.getMaChiTietHD(),
+                        ct.getSach().getMaSach(),
+                        ct.getSach().getTenSach(),
+                        ct.getSach().getTacGia(),
                         ct.getSach().getGia(),
                         ct.getSach().getAnh(),
-                        ct.getSoluongmua()))
+                        ct.getSoLuongMua()))
                 .toList();
     }
 
@@ -49,18 +49,18 @@ public class GioHangService {
         Sach sach = sachRepo.findById(masach)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy sách: " + masach));
 
-        HoaDon gio = hoaDonRepo.findFirstByMakhAndDamuaFalse(makh)
+        HoaDon gio = hoaDonRepo.findFirstByMaKHAndDaMuaFalse(makh)
                 .orElseGet(() -> hoaDonRepo.save(new HoaDon(null, makh, LocalDateTime.now(), false)));
 
         ChiTietHoaDon ct = chiTietRepo
-                .findByMahoadonAndSachMasachAndDamuaFalse(gio.getMahoadon(), masach)
+                .findByMaHoaDonAndSachMaSachAndDaMuaFalse(gio.getMaHoaDon(), masach)
                 .orElse(null);
 
         if (ct != null) {
-            ct.setSoluongmua(ct.getSoluongmua() + soluong);
+            ct.setSoLuongMua(ct.getSoLuongMua() + soluong);
             chiTietRepo.save(ct);
         } else {
-            chiTietRepo.save(new ChiTietHoaDon(null, sach, soluong, gio.getMahoadon(), false));
+            chiTietRepo.save(new ChiTietHoaDon(null, sach, soluong, gio.getMaHoaDon(), false));
         }
     }
 
@@ -72,7 +72,7 @@ public class GioHangService {
         }
         ChiTietHoaDon ct = chiTietRepo.findById(machitiethd)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy mục giỏ hàng"));
-        ct.setSoluongmua(soluong);
+        ct.setSoLuongMua(soluong);
         chiTietRepo.save(ct);
     }
 
@@ -83,51 +83,52 @@ public class GioHangService {
 
     @Transactional
     public void xoaTatCa(Long makh) {
-        hoaDonRepo.findFirstByMakhAndDamuaFalse(makh)
-                .ifPresent(gio -> chiTietRepo.deleteByMahoadonAndDamuaFalse(gio.getMahoadon()));
+        hoaDonRepo.findFirstByMaKHAndDaMuaFalse(makh)
+                .ifPresent(gio -> chiTietRepo.deleteByMaHoaDonAndDaMuaFalse(gio.getMaHoaDon()));
     }
+
     @Transactional
-public void thanhToan(Long makh, List<Long> dsMaChiTiet) {
-    if (dsMaChiTiet == null || dsMaChiTiet.isEmpty()) {
-        throw new IllegalArgumentException("Vui lòng chọn ít nhất 1 cuốn sách để thanh toán");
-    }
-
-    HoaDon gio = hoaDonRepo.findFirstByMakhAndDamuaFalse(makh)
-            .orElseThrow(() -> new IllegalArgumentException("Giỏ hàng đang trống"));
-
-    List<ChiTietHoaDon> tatCa = chiTietRepo.findGioHangByMahoadon(gio.getMahoadon());
-    List<ChiTietHoaDon> canMua = tatCa.stream()
-            .filter(ct -> dsMaChiTiet.contains(ct.getMachitiethd()))
-            .toList();
-
-    if (canMua.isEmpty()) {
-        throw new IllegalArgumentException("Không tìm thấy sản phẩm hợp lệ để thanh toán");
-    }
-
-    for (ChiTietHoaDon ct : canMua) {
-        Sach sach = ct.getSach();
-        long tonKho = sach.getSoluong() != null ? sach.getSoluong() : 0L;
-        if (tonKho < ct.getSoluongmua()) {
-            throw new IllegalArgumentException("Sách '" + sach.getTensach() + "' không đủ số lượng tồn kho");
+    public void thanhToan(Long makh, List<Long> dsMaChiTiet) {
+        if (dsMaChiTiet == null || dsMaChiTiet.isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng chọn ít nhất 1 cuốn sách để thanh toán");
         }
-        sach.setSoluong(tonKho - ct.getSoluongmua());
-        sachRepo.save(sach);
-    }
 
-    if (canMua.size() == tatCa.size()) {
-        gio.setDamua(true);
-        gio.setNgaymua(LocalDateTime.now());
-        hoaDonRepo.save(gio);
+        HoaDon gio = hoaDonRepo.findFirstByMaKHAndDaMuaFalse(makh)
+                .orElseThrow(() -> new IllegalArgumentException("Giỏ hàng đang trống"));
+
+        List<ChiTietHoaDon> tatCa = chiTietRepo.findGioHangByMaHoaDon(gio.getMaHoaDon());
+        List<ChiTietHoaDon> canMua = tatCa.stream()
+                .filter(ct -> dsMaChiTiet.contains(ct.getMaChiTietHD()))
+                .toList();
+
+        if (canMua.isEmpty()) {
+            throw new IllegalArgumentException("Không tìm thấy sản phẩm hợp lệ để thanh toán");
+        }
+
         for (ChiTietHoaDon ct : canMua) {
-            ct.setDamua(true);
+            Sach sach = ct.getSach();
+            long tonKho = sach.getSoLuong() != null ? sach.getSoLuong() : 0L;
+            if (tonKho < ct.getSoLuongMua()) {
+                throw new IllegalArgumentException("Sách '" + sach.getTenSach() + "' không đủ số lượng tồn kho");
+            }
+            sach.setSoLuong(tonKho - ct.getSoLuongMua());
+            sachRepo.save(sach);
         }
-    } else {
-        HoaDon hoaDonMoi = hoaDonRepo.save(new HoaDon(null, makh, LocalDateTime.now(), true));
-        for (ChiTietHoaDon ct : canMua) {
-            ct.setMahoadon(hoaDonMoi.getMahoadon());
-            ct.setDamua(true);
+
+        if (canMua.size() == tatCa.size()) {
+            gio.setDaMua(true);
+            gio.setNgayMua(LocalDateTime.now());
+            hoaDonRepo.save(gio);
+            for (ChiTietHoaDon ct : canMua) {
+                ct.setDaMua(true);
+            }
+        } else {
+            HoaDon hoaDonMoi = hoaDonRepo.save(new HoaDon(null, makh, LocalDateTime.now(), true));
+            for (ChiTietHoaDon ct : canMua) {
+                ct.setMaHoaDon(hoaDonMoi.getMaHoaDon());
+                ct.setDaMua(true);
+            }
         }
+        chiTietRepo.saveAll(canMua);
     }
-    chiTietRepo.saveAll(canMua);
-}
 }
