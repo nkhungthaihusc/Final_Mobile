@@ -13,7 +13,7 @@ class AccountHeader extends StatelessWidget {
     this.onEditTap,
   });
 
-  final UserModel? user;
+  final KhachHang user;
   final VoidCallback? onEditTap;
 
   @override
@@ -71,8 +71,8 @@ class AccountHeader extends StatelessWidget {
           Row(
             children: [
               _ProfileAvatar(
-                avatarUrl: user?.avatarUrl,
-                fullName: user?.fullName ?? '',
+                avatarUrl: null,
+                fullName: user?.hoten ?? '',
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -80,9 +80,9 @@ class AccountHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      user == null || user!.fullName.trim().isEmpty
+                      user == null || user!.hoten.trim().isEmpty
                           ? 'Chưa đăng nhập'
-                          : user!.fullName,
+                          : user!.hoten,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -94,7 +94,7 @@ class AccountHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Mã KH: ${user?.customerCode ?? '--'}',
+                      'Mã KH: ${user?.makh ?? '--'}',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w500,

@@ -23,7 +23,7 @@ class SettingPage extends StatefulWidget {
     this.onLogout,
   });
 
-  final UserModel? user;
+  final KhachHang? user;
   final bool initialNotificationsEnabled;
   final String initialLanguage;
 

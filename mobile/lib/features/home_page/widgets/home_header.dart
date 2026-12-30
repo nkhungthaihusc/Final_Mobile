@@ -19,7 +19,7 @@ class HomeHeader extends StatelessWidget {
     this.onOrderTap,
   });
 
-  final UserModel? user;
+  final KhachHang? user;
   final OrderSummaryModel? latestOrder;
   final TextEditingController searchController;
   final ValueChanged<String> onSearchChanged;
@@ -70,19 +70,19 @@ class _GreetingRow extends StatelessWidget {
     this.onNotificationTap,
   });
 
-  final UserModel? user;
+  final KhachHang? user;
   final VoidCallback? onNotificationTap;
 
   @override
   Widget build(BuildContext context) {
-    final fullName = user?.fullName ?? '';
-    final greeting = user == null || user!.greetingName.trim().isEmpty
+    final fullName = user?.hoten ?? '';
+    final greeting = user == null || user!.hoten.trim().isEmpty
         ? 'Khách'
-        : user!.greetingName;
+        : user!.hoten;
 
     return Row(
       children: [
-        _UserAvatar(avatarUrl: user?.avatarUrl, fullName: fullName),
+        _UserAvatar(avatarUrl: null, fullName: fullName),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
